@@ -2,11 +2,11 @@
 
 Toda la app está escrita en **C#**: las pantallas (`.razor`), la lógica, las reglas de la IA y el guardado de datos. Se ejecuta en el navegador del ordenador o del móvil.
 
-Incluye los tres retos:
+Incluye los **tres retos de «La persona»** que se explican en la memoria:
 
-1. **Escanear la etiqueta (QR) con confirmación por sonido y vibración.** El visor se pone verde con ✓ y suena un pitido agudo; si falla, se pone rojo, suenan dos tonos graves y explica cómo arreglarlo. En Android también vibra; en iPhone, Safari no deja vibrar a las páginas web.
-2. **Planificador con IA.** Propone un conjunto por día según los planes, el tiempo real de tu ciudad, lo que está en la lavadora y lo que te gusta llevar. Explica por qué y **no repite un conjunto hasta que pasa una semana**. Código: `Servicios/MotorIA.cs`.
-3. **Espera percibida.** Mientras la IA trabaja, el calendario muestra huecos grises que brillan, el botón cambia de mensaje y los días se rellenan uno a uno. En Configuración se puede cambiar a la espera «clásica» para comparar. Código: `Servicios/Estado.cs` (`GenerarSemanaAsync`).
+1. **Informar siempre al usuario de lo que ocurre.** Cada acción importante responde por la vista, el oído y la vibración (un sonido que sube si todo va bien, uno que baja si hay un error). Ningún estado se muestra solo con color: siempre lleva icono, texto o barra (pensado para personas con daltonismo). Mientras la IA trabaja, se ven mensajes de lo que está haciendo y huecos grises. Código: `wwwroot/js/cora.js` (`aviso`, sonidos y vibraciones), `Servicios/Estado.cs` (mensajes de espera), `Shared/TarjetaPrenda.razor` y `Pages/FichaPrenda.razor` (estado de la lavadora).
+2. **Una aplicación adaptada a cada persona.** Modo fácil con un solo interruptor (también en el registro) y los mismos ajustes por separado, agrupados en Ver, Tocar y Entender: tamaño de letra, colores claro/oscuro/como el móvil, alto contraste, botones más grandes, mensajes más largos, palabras más sencillas y menos cosas en pantalla. Idiomas: español, inglés y francés. Código: `Shared/PanelFacil.razor`, `Pages/Configuracion.razor`, `wwwroot/js/idiomas.js` y `wwwroot/css/cora.css`.
+3. **Reducir el esfuerzo mental del usuario.** Inicio con una sola pregunta o el outfit de hoy, estilos elegidos con fotos, armario agrupado en cuatro recuadros de colores, ayuda «¿Cómo funciona?» en el cesto, errores que explican cómo solucionarlo y confirmación antes de borrar. Código: `Pages/Inicio.razor`, `Shared/ElegirLooks.razor`, `Pages/Armario.razor`, `Pages/Cesto.razor`, `Servicios/ServicioTiempo.cs` (`ValidarAsync`), `Shared/BorrarOutfit.razor` y `Pages/FichaPrenda.razor`.
 
 ---
 
@@ -64,9 +64,11 @@ Editad un archivo en GitHub (icono del lápiz) o subid la versión nueva, y puls
 
 | Reto | Dónde | Qué hacer |
 |---|---|---|
-| 1 · QR con sonido | Añadir › Escanear la etiqueta | Escanead una **etiqueta de prueba**: abrid el prototipo en el ordenador › Añadir › Escanear la etiqueta › «Ver etiquetas de prueba», y apuntad con el móvil. Probad también con cualquier otro QR para ver el error. Sin etiquetas, usad «Simular una lectura». |
-| 2 · Planificador | Calendario › Planificar con IA | Elegid un día, marcad planes (o escribid «clase y cena con amigas») y pulsad «Generar mi semana». Leed por qué propone cada conjunto. Probad «Otra opción». |
-| 3 · La espera | Al generar la semana | Mirad los huecos grises y los mensajes del botón. En Perfil › Configuración se puede cambiar a la espera «Clásica». |
+| 1 · Informar de lo que ocurre | Toda la app | Guardad una prenda, pulsad «Me lo pongo» o sacad una prenda del cesto: suena, vibra (en Android) y sale un aviso. En Armario › Lavadora, cada prenda lleva etiqueta, barra y tiempo que falta. En Calendario, tocad un día y pedid el outfit: mirad los mensajes y los huecos grises mientras espera. |
+| 2 · Adaptada a cada persona | Perfil › Configuración (o la primera pantalla del registro) | Activad el modo fácil y ved cómo cambia todo. Probad cada ajuste por separado (Ver, Tocar, Entender), el modo oscuro, el alto contraste y el idioma (English, Français). |
+| 3 · Menos esfuerzo mental | Inicio, Armario, Cesto, Registro | En el registro, escribid una ciudad que no existe (por ejemplo «asdfg») o una edad de 150 para ver los mensajes de error. Abrid «¿Cómo funciona?» en el cesto. Intentad borrar una prenda o un outfit: siempre pregunta antes. |
+
+Los retos de la entrega anterior (escanear la etiqueta QR, el planificador con IA y la espera) siguen en la app: Añadir › Escanear la etiqueta y Calendario › tocar un día.
 
 Para oír los sonidos en el iPhone, quitad el modo silencio.
 
@@ -74,7 +76,7 @@ Para oír los sonidos en el iPhone, quitad el modo silencio.
 
 ```
 Pages/        Pantallas: Inicio, Armario, Probador, Estadisticas, CategoriaPagina, FichaPrenda, Anadir, NuevaFoto,
-              NuevaQr (reto 1), NuevaManual, Calendario (reto 3), Planificar (reto 2),
+              NuevaQr (escanear la etiqueta), NuevaManual, Calendario, Planificar (planificador con IA),
               Explorar, PerfilPagina, Guardados, Configuracion, Registro
 Shared/       Piezas reutilizables iguales a Figma: Chip, Cabecera, TarjetaPrenda, FilaOutfit…
 Layout/       Marco de la app y barra de navegación inferior
