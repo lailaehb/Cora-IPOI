@@ -6,3 +6,5 @@ dotnet-install.sh
 .vs/
 *.user
 .vercel
+
+Claude outputs/
