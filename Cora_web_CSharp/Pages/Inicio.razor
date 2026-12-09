@@ -73,6 +73,7 @@
                     <p class="pista-gesto" aria-hidden="true">@(E.D.Ajustes.MenosOpciones ? "Desliza a la derecha si te lo pones →" : "← Otra opción · desliza · Me lo pongo →")</p>
                 }
                 <p class="porque">@outfit.Porque</p>
+                <BotonEscuchar Texto="@(BotonEscuchar.Frase(outfit, E, E.T("Tu outfit de hoy", "Tu ropa de hoy")))" />
                 <LooksExtra O="outfit" Catalogo="E.D.Prendas" />
             }
             <div class="fila">

@@ -1,0 +1,65 @@
+@implements IDisposable
+@inject Estado E
+@inject IJSRuntime JS
+
+@* Leer en voz alta (Text-to-Speech): Cora dice el outfit y por qué lo propone.
+   Sirve para quien está vistiéndose y no mira el móvil, o para quien ve poco.
+   Si el navegador no puede hablar, el botón no aparece. *@
+@if (hay && !string.IsNullOrWhiteSpace(Texto))
+{
+    <button type="button" class="escuchar @(hablando ? "on" : "")" aria-pressed="@(hablando ? "true" : "false")" @onclick="Alternar">
+        @(hablando ? Iconos.Parar : Iconos.Altavoz)
+        <span>@(hablando ? "Parar" : "Escúchalo")</span>
+        @if (hablando)
+        {
+            <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        }
+    </button>
+}
+
+@code {
+    /// <summary>Lo que Cora dirá en voz alta.</summary>
+    [Parameter] public string Texto { get; set; } = "";
+
+    /// <summary>Frase para leer un outfit: «Tu outfit de hoy: camiseta blanca, vaqueros y zapatillas. Porque…».</summary>
+    public static string Frase(Outfit o, Estado e, string inicio)
+    {
+        var nombres = o.Ids.Select(e.PrendaPorId).Where(p => p != null).Select(p => p!.Nombre.ToLower()).ToList();
+        if (nombres.Count == 0) return "";
+        string lista = nombres.Count == 1 ? nombres[0] : string.Join(", ", nombres.Take(nombres.Count - 1)) + " y " + nombres[^1];
+        string momento = string.IsNullOrWhiteSpace(o.Momento) ? "" : o.Momento.Trim().TrimEnd('.') + ". ";
+        return $"{momento}{inicio}: {lista}. {o.Porque}".Trim();
+    }
+
+    bool hay, hablando;
+    DotNetObjectReference<BotonEscuchar>? refJs;
+
+    protected override async Task OnAfterRenderAsync(bool primeraVez)
+    {
+        if (!primeraVez) return;
+        try { hay = await JS.InvokeAsync<bool>("cora.hablar.disponible"); } catch { }
+        if (hay) StateHasChanged();
+    }
+
+    async Task Alternar()
+    {
+        if (hablando) { try { await JS.InvokeVoidAsync("cora.hablar.callar"); } catch { } hablando = false; return; }
+        refJs ??= DotNetObjectReference.Create(this);
+        // En modo fácil (palabras sencillas) habla más despacio
+        bool despacio = E.D.Ajustes.TextosSencillos;
+        try { hablando = await JS.InvokeAsync<bool>("cora.hablar.decir", Texto, E.D.Ajustes.Idioma, despacio, refJs); } catch { hablando = false; }
+    }
+
+    [JSInvokable]
+    public void FinHablar()
+    {
+        hablando = false;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        if (hablando) { try { _ = JS.InvokeVoidAsync("cora.hablar.callar"); } catch { } }
+        refJs?.Dispose();
+    }
+}

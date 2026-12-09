@@ -441,10 +441,68 @@ window.cora = (function () {
   }
   function pararAgitar() { agitarRef = null; window.removeEventListener('devicemotion', alMoverse); }
 
+  // ---------- Leer en voz alta (salida por voz) ----------
+  // Usa la voz del propio móvil (speechSynthesis): funciona sin conexión y sin enviar nada a ningún servidor.
+  // En modo fácil habla un poco más despacio. Si el navegador no tiene voces, el botón no sale.
+  let hablaRef = null;
+  function hablarDisponible() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+  function elegirVoz(lang) {
+    const voces = window.speechSynthesis.getVoices() || [];
+    const base = lang.slice(0, 2);
+    return voces.find(function (v) { return v.lang === lang && v.localService; })
+      || voces.find(function (v) { return v.lang === lang; })
+      || voces.find(function (v) { return (v.lang || '').slice(0, 2) === base; }) || null;
+  }
+  function hablar(texto, idioma, despacio, ref) {
+    if (!hablarDisponible()) return false;
+    // Si otro botón estaba hablando, se calla y se le avisa (al mismo botón no, que vuelve a empezar)
+    const antes = hablaRef; hablaRef = null;
+    window.speechSynthesis.cancel();
+    if (antes && antes !== ref) antes.invokeMethodAsync('FinHablar');
+    const lang = idioma === 'en' ? 'en-GB' : idioma === 'fr' ? 'fr-FR' : 'es-ES';
+    if (window.coraIdiomas && idioma !== 'es') texto = window.coraIdiomas.traducir(texto);
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = lang;
+    const voz = elegirVoz(lang);
+    if (voz) u.voice = voz;
+    u.rate = despacio ? 0.85 : 1;
+    hablaRef = ref;
+    u.onend = u.onerror = function () { if (hablaRef === ref) { hablaRef = null; ref.invokeMethodAsync('FinHablar'); } };
+    window.speechSynthesis.speak(u);
+    return true;
+  }
+  function callar() {
+    const ref = hablaRef; hablaRef = null;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (ref) ref.invokeMethodAsync('FinHablar');
+  }
+
+  // ---------- Ubicación (GPS) para el tiempo ----------
+  // Se pide la posición con precisión baja (basta con saber la ciudad y gasta menos batería) y se traduce
+  // a un nombre de ciudad. Las coordenadas no se guardan: solo el nombre, que luego se comprueba como siempre.
+  function ubicacion() {
+    return new Promise(function (ok) {
+      if (!window.isSecureContext || !navigator.geolocation) return ok({ error: 'sin_gps' });
+      navigator.geolocation.getCurrentPosition(async function (p) {
+        const lat = p.coords.latitude.toFixed(3), lon = p.coords.longitude.toFixed(3);
+        try {
+          const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=es');
+          const j = await r.json();
+          const ciudad = (j.city || j.locality || '').trim();
+          ok(ciudad ? { ciudad: ciudad, metros: Math.round(p.coords.accuracy || 0) } : { error: 'sin_nombre' });
+        } catch (e) { ok({ error: 'sin_conexion' }); }
+      }, function (e) {
+        ok({ error: e.code === 1 ? 'sin_permiso' : e.code === 3 ? 'tiempo' : 'sin_senal' });
+      }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+    });
+  }
+
   return { confeti: confeti, quieto: quieto, contar: contar,
     agitar: { activar: activarAgitar, parar: pararAgitar },
     deslizar: { registrar: registrarDeslizar, olvidar: olvidarDeslizar },
     carrusel: { observar: observarCarrusel, ir: irCarrusel },
     voz: { disponible: vozDisponible, escuchar: escuchar, parar: pararVoz },
+    hablar: { disponible: hablarDisponible, decir: hablar, callar: callar },
+    ubicacion: ubicacion,
     leer: leer, guardar: guardar, aviso: aviso, pedirPermiso: pedirPermiso, notificar: notificar, qr: { camaraDisponible: camaraDisponible, iniciar: iniciar, parar: parar, leerImagen: leerImagen, reducirImagen: reducirImagen } };
 })();

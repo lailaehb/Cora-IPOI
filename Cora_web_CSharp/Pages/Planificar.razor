@@ -28,6 +28,7 @@
                 }
                 <FilaOutfit Ids="O.Ids" Catalogo="E.D.Prendas" Animar="@(E.RecienRelleno(elegido))" @key="@(elegido + (E.RecienRelleno(elegido) ? "-nuevo" : ""))" />
                 <p class="porque">@O.Porque</p>
+                <BotonEscuchar Texto="@(BotonEscuchar.Frase(O, E, "Tu outfit para " + Fechas.Etiqueta(elegido).ToLower()))" />
                 <LooksExtra O="O" Catalogo="E.D.Prendas" />
                 if (!Pasado)
                 {

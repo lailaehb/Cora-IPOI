@@ -755,3 +755,15 @@ h1 { font-weight: 700; } h2 { font-weight: 650; }
 .tocable, .carta[role=link] { cursor: pointer; }
 .tocable { transition: transform .15s ease, box-shadow .2s; }
 .tocable:active { transform: scale(.985); }
+
+/* ---------- Escúchalo (Cora lee el outfit en voz alta) ---------- */
+.escuchar { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--acento-suave); color: var(--acento); font-weight: 600; font-size: calc(14px * var(--esc, 1)); cursor: pointer; }
+.escuchar .ico { width: 18px; height: 18px; }
+.escuchar.on { background: var(--acento); color: var(--sobre-acento); }
+.escuchar.on .ondas i { background: var(--sobre-acento); }
+.escuchar .ondas { height: 14px; }
+
+/* ---------- Usar mi ubicación ---------- */
+.ubicacion { align-self: flex-start; margin-top: -6px; }
+.ubicacion .ico { width: 18px; height: 18px; }
+.ubicacion:disabled { opacity: .7; cursor: progress; }

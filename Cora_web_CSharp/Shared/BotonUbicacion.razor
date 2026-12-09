@@ -1,0 +1,55 @@
+@implements IDisposable
+@inject Estado E
+@inject IJSRuntime JS
+
+@* Usar el GPS del móvil para saber la ciudad (y así el tiempo) sin escribirla.
+   Solo se guarda el nombre de la ciudad, nunca la posición exacta. Si algo falla, se explica y se puede escribir a mano. *@
+<button type="button" class="enlace-acento ubicacion" disabled="@buscando" @onclick="Buscar">
+    @Iconos.Pin @(buscando ? "Buscando dónde estás…" : "Usar mi ubicación")
+</button>
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <p class="@(bien ? "entendido" : "sec")" role="@(bien ? null : "alert")" aria-live="polite">@mensaje</p>
+}
+
+@code {
+    /// <summary>Se llama con el nombre de la ciudad encontrada.</summary>
+    [Parameter] public EventCallback<string> Encontrada { get; set; }
+
+    bool buscando, bien, cerrado;
+    string mensaje = "";
+
+    /// <summary>Lo que devuelve cora.ubicacion().</summary>
+    public record Respuesta(string? ciudad, int metros, string? error);
+
+    async Task Buscar()
+    {
+        buscando = true; mensaje = "";
+        Respuesta? r = null;
+        try { r = await JS.InvokeAsync<Respuesta>("cora.ubicacion"); } catch { }
+        buscando = false;
+        if (cerrado) return;
+        if (r?.ciudad is { Length: > 0 } c)
+        {
+            bien = true;
+            mensaje = $"Estás en {c}. Cora usará el tiempo de aquí.";
+            await Encontrada.InvokeAsync(c);
+            await E.SonarAsync("leido");
+        }
+        else
+        {
+            bien = false;
+            mensaje = r?.error switch
+            {
+                "sin_permiso" => "No tengo permiso para saber dónde estás. Actívalo en los ajustes del navegador o escribe tu ciudad.",
+                "tiempo" or "sin_senal" => "No he podido encontrar tu ubicación ahora mismo. Prueba otra vez o escribe tu ciudad.",
+                "sin_conexion" => "Sé dónde estás, pero sin conexión no puedo saber el nombre de la ciudad. Escríbela tú.",
+                "sin_nombre" => "No he encontrado el nombre de tu ciudad. Escríbela tú.",
+                _ => "Este navegador no puede usar la ubicación. Escribe tu ciudad.",
+            };
+            await E.SonarAsync("error");
+        }
+    }
+
+    public void Dispose() => cerrado = true;
+}

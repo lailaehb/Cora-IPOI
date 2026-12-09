@@ -34,6 +34,7 @@
                 <label class="campo"><span>Edad</span><input inputmode="numeric" maxlength="3" @bind="p.Edad" @bind:event="oninput" /></label>
                 <label class="campo"><span>Ciudad</span><input @bind="p.Ciudad" @bind:event="oninput" autocomplete="address-level2" /></label>
             </div>
+            <BotonUbicacion Encontrada="@((string c) => { p.Ciudad = c; error = ""; })" />
             if (!string.IsNullOrEmpty(error))
             {
                 <Caja Tipo="error" Texto="@error" />

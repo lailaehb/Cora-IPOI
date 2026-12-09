@@ -43,6 +43,7 @@
                 <label class="campo"><span>Edad</span><input inputmode="numeric" maxlength="3" @bind="p.Edad" /></label>
                 <label class="campo"><span>Ciudad (para el tiempo)</span><input @bind="p.Ciudad" /></label>
             </div>
+            <BotonUbicacion Encontrada="@((string c) => { p.Ciudad = c; })" />
             <label class="campo"><span>Sobre ti (sale en tu perfil)</span><textarea rows="2" maxlength="120" placeholder="Por ejemplo: estudiante, me encantan los vaqueros" @bind="p.Bio"></textarea></label>
             <span class="etq">Los looks que sueles llevar</span>
             <ElegirLooks Elegidos="p.Estilos" />
