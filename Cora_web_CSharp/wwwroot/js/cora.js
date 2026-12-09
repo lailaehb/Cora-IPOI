@@ -488,7 +488,17 @@ window.cora = (function () {
         try {
           const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=es');
           const j = await r.json();
-          const ciudad = (j.city || j.locality || '').trim();
+          // El nombre puede venir como «Ciudad de Albacete»: se prueba con y sin ese principio y se usa
+          // el nombre que reconoce el buscador del tiempo (Open-Meteo), que es el que luego se comprueba.
+          const quitar = function (n) { return (n || '').replace(/^(ciudad|villa|municipio) de /i, '').trim(); };
+          const opciones = [j.city, quitar(j.city), j.locality, quitar(j.locality)].filter(function (n, k, a) { return n && n.trim() && a.indexOf(n) === k; });
+          let ciudad = '';
+          for (const n of opciones) {
+            try {
+              const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=' + encodeURIComponent(n))).json();
+              if (g.results && g.results.length) { ciudad = g.results[0].name; break; }
+            } catch (e) { ciudad = quitar(opciones[0]); break; }
+          }
           ok(ciudad ? { ciudad: ciudad, metros: Math.round(p.coords.accuracy || 0) } : { error: 'sin_nombre' });
         } catch (e) { ok({ error: 'sin_conexion' }); }
       }, function (e) {

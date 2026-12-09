@@ -68,6 +68,14 @@ Editad un archivo en GitHub (icono del lápiz) o subid la versión nueva, y puls
 | 2 · Adaptada a cada persona | Perfil › Configuración (o la primera pantalla del registro) | Activad el modo fácil y ved cómo cambia todo. Probad cada ajuste por separado (Ver, Tocar, Entender), el modo oscuro, el alto contraste y el idioma (English, Français). |
 | 3 · Menos esfuerzo mental | Inicio, Armario, Cesto, Registro | En el registro, escribid una ciudad que no existe (por ejemplo «asdfg») o una edad de 150 para ver los mensajes de error. Abrid «¿Cómo funciona?» en el cesto. Intentad borrar una prenda o un outfit: siempre pregunta antes. |
 
+### Retos de El ordenador y la interacción
+
+| Reto | Dónde | Qué hacer |
+|---|---|---|
+| 1 · Introducir datos sin teclear (cámara, voz y GPS) | Añadir › Escanear la etiqueta · Inicio · Registro o Configuración | Escanead el QR de una etiqueta (o «Simular una lectura»). Tocad el micrófono y decid vuestros planes. Debajo del outfit del día, pulsad **«Escúchalo»** y Cora lo lee en voz alta. Junto a la ciudad, pulsad **«Usar mi ubicación»** y aceptad el permiso: la ciudad se rellena sola. |
+| 2 · Usar el móvil con las manos (gestos, acelerómetro, pulgar) | Inicio · Armario › Probador | Deslizad la tarjeta del outfit a la derecha («Me lo pongo») o a la izquierda («Otra opción»). En el Probador, deslizad cada fila y agitad el móvil para que Cora os sorprenda (en iPhone, tocad antes «Sorpréndeme» para dar permiso). |
+| 3 · Un asistente que entiende y avisa | Calendario › un día · Armario › Lavadora | Escribid un plan con vuestras palabras («boda de mi prima») y mirad «Cora entiende». Pedid el outfit y leed por qué lo propone. Poned una prenda a lavar: cuando esté seca llega una notificación. |
+
 Los retos de la entrega anterior (escanear la etiqueta QR, el planificador con IA y la espera) siguen en la app: Añadir › Escanear la etiqueta y Calendario › tocar un día.
 
 Para oír los sonidos en el iPhone, quitad el modo silencio.
